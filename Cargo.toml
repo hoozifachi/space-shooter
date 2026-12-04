@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 bevy = { version = "0.20.1", features = ["dynamic_linking"] }
+fastrand = { version = "2", features = ["js"] }
 
 # Enable a small amount of optimization in the dev profile.
 [profile.dev]

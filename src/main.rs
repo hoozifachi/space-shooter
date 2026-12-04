@@ -1,13 +1,15 @@
+mod enemy;
 mod player;
 
 use bevy::prelude::*;
 
-use crate::player::PlayerPlugin;
+use crate::{enemy::EnemyPlugin, player::PlayerPlugin};
 
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
         .add_plugins(PlayerPlugin)
+        .add_plugins(EnemyPlugin)
         .add_systems(Startup, setup)
         .run();
 }
