@@ -4,7 +4,7 @@ pub struct EnemyPlugin;
 
 impl Plugin for EnemyPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (spawn_enemy, move_enemy));
+        app.add_systems(Update, (spawn_enemy, move_enemy, despawn_off_screen));
     }
 }
 
@@ -44,5 +44,17 @@ fn spawn_enemy(
 fn move_enemy(mut enemy_query: Query<(&mut Transform, &Velocity), With<Enemy>>, time: Res<Time>) {
     for (mut transform, velocity) in enemy_query.iter_mut() {
         transform.translation += velocity.0.extend(0.0) * time.delta_secs();
+    }
+}
+
+fn despawn_off_screen(
+    enemy_query: Query<(Entity, &Transform), With<Enemy>>,
+    mut commands: Commands,
+    window: Single<&Window, With<PrimaryWindow>>,
+) {
+    for (entity, transform) in enemy_query.iter() {
+        if transform.translation.y - 64.0 < -window.height() / 2.0 {
+            commands.entity(entity).despawn();
+        }
     }
 }
