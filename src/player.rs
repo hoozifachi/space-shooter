@@ -5,6 +5,7 @@ use crate::{
     collision::{Collider, Collision, GameOverText},
     enemy::Enemy,
     movement::Velocity,
+    score::Score,
 };
 
 pub struct PlayerPlugin;
@@ -86,6 +87,7 @@ fn keep_on_screen(
 fn reset_game(
     text_query: Query<Entity, With<GameOverText>>,
     enemy_query: Query<Entity, With<Enemy>>,
+    mut score: ResMut<Score>,
     mut commands: Commands,
     keyboard: Res<ButtonInput<KeyCode>>,
     mut next_state: ResMut<NextState<GameState>>,
@@ -101,6 +103,8 @@ fn reset_game(
         for entity in &enemy_query {
             commands.entity(entity).despawn();
         }
+
+        score.0 = 0;
 
         next_state.set(GameState::Playing);
     }

@@ -5,7 +5,11 @@ mod movement;
 mod player;
 mod score;
 
-use bevy::prelude::*;
+use bevy::{
+    prelude::*,
+    settings::{SaveSettingsSync, SettingsPlugin},
+    window::WindowCloseRequested,
+};
 
 use crate::{
     collision::CollisionPlugin, enemy::EnemyPlugin, laser::LaserPlugin, movement::MovementPlugin,
@@ -28,11 +32,21 @@ fn main() {
         .add_plugins(LaserPlugin)
         .add_plugins(MovementPlugin)
         .add_plugins(ScorePlugin)
+        .add_plugins(SettingsPlugin::new("hoozifachi.space_shooter.settings"))
         .add_systems(Startup, setup)
+        .add_systems(Update, on_window_close)
         .init_state::<GameState>()
         .run();
 }
 
 fn setup(mut commands: Commands) {
     commands.spawn(Camera2d);
+}
+
+fn on_window_close(mut close: MessageReader<WindowCloseRequested>, mut commands: Commands) {
+    // Save settings immediately, then quit.
+    if let Some(_close_event) = close.read().next() {
+        commands.queue(SaveSettingsSync::IfChanged);
+        commands.write_message(AppExit::Success);
+    }
 }
