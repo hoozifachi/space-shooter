@@ -1,6 +1,6 @@
 use bevy::{color::palettes::css::GREEN, prelude::*, window::PrimaryWindow};
 
-use crate::{GameState, collision::Collider};
+use crate::{GameState, collision::Collider, movement::Velocity};
 
 pub struct EnemyPlugin;
 
@@ -8,16 +8,13 @@ impl Plugin for EnemyPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             Update,
-            (spawn_enemy, move_enemy, despawn_off_screen).run_if(in_state(GameState::Playing)),
+            (spawn_enemy, despawn_off_screen).run_if(in_state(GameState::Playing)),
         );
     }
 }
 
 #[derive(Component)]
 pub struct Enemy;
-
-#[derive(Component)]
-struct Velocity(Vec2);
 
 fn spawn_enemy(
     mut commands: Commands,
@@ -44,12 +41,6 @@ fn spawn_enemy(
             MeshMaterial2d(color),
             Collider,
         ));
-    }
-}
-
-fn move_enemy(mut enemy_query: Query<(&mut Transform, &Velocity), With<Enemy>>, time: Res<Time>) {
-    for (mut transform, velocity) in enemy_query.iter_mut() {
-        transform.translation += velocity.0.extend(0.0) * time.delta_secs();
     }
 }
 

@@ -1,9 +1,10 @@
-use bevy::{color::palettes::css::YELLOW, prelude::*, window::PrimaryWindow};
+use bevy::{color::palettes::css::YELLOW, prelude::*};
 
 use crate::{
     GameState,
     collision::{Collider, Collision, GameOverText},
     enemy::Enemy,
+    movement::Velocity,
 };
 
 pub struct PlayerPlugin;
@@ -14,7 +15,7 @@ impl Plugin for PlayerPlugin {
             .add_systems(
                 Update,
                 (
-                    move_player,
+                    player_input,
                     reset_game.run_if(in_state(GameState::GameOver)),
                 ),
             )
@@ -36,37 +37,44 @@ fn spawn_player(
     let player = meshes.add(Circle::new(PLAYER_RADIUS));
     let material = materials.add(ColorMaterial::from_color(YELLOW));
 
-    commands.spawn((Mesh2d(player), MeshMaterial2d(material), Player, Collider));
+    commands.spawn((
+        Mesh2d(player),
+        MeshMaterial2d(material),
+        Player,
+        Collider,
+        Velocity::default(),
+    ));
 }
 
-fn move_player(
-    mut player_transform: Single<&mut Transform, With<Player>>,
+fn player_input(
+    mut player_velocity: Single<&mut Velocity, With<Player>>,
     keyboard: Res<ButtonInput<KeyCode>>,
-    time: Res<Time>,
-    window: Single<&Window, With<PrimaryWindow>>,
 ) {
+    let mut dir = Vec2::ZERO;
+
     if keyboard.pressed(KeyCode::ArrowRight) {
-        player_transform.translation.x += PLAYER_SPEED * time.delta_secs();
+        dir.x += 1.0;
     }
     if keyboard.pressed(KeyCode::ArrowLeft) {
-        player_transform.translation.x -= PLAYER_SPEED * time.delta_secs();
+        dir.x -= 1.0;
     }
     if keyboard.pressed(KeyCode::ArrowUp) {
-        player_transform.translation.y += PLAYER_SPEED * time.delta_secs();
+        dir.y += 1.0;
     }
     if keyboard.pressed(KeyCode::ArrowDown) {
-        player_transform.translation.y -= PLAYER_SPEED * time.delta_secs();
+        dir.y -= 1.0;
     }
 
+    player_velocity.0 = dir.normalize_or_zero() * PLAYER_SPEED;
     // Keep player on screen
-    player_transform.translation.x = player_transform.translation.x.clamp(
-        -window.resolution.width() / 2.0 + PLAYER_RADIUS,
-        window.resolution.width() / 2.0 - PLAYER_RADIUS,
-    );
-    player_transform.translation.y = player_transform.translation.y.clamp(
-        -window.resolution.height() / 2.0 + PLAYER_RADIUS,
-        window.resolution.height() / 2.0 - PLAYER_RADIUS,
-    );
+    // player_velocity.translation.x = player_velocity.translation.x.clamp(
+    //     -window.resolution.width() / 2.0 + PLAYER_RADIUS,
+    //     window.resolution.width() / 2.0 - PLAYER_RADIUS,
+    // );
+    // player_velocity.translation.y = player_velocity.translation.y.clamp(
+    //     -window.resolution.height() / 2.0 + PLAYER_RADIUS,
+    //     window.resolution.height() / 2.0 - PLAYER_RADIUS,
+    // );
 }
 
 fn reset_game(

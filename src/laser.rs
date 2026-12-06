@@ -3,6 +3,7 @@ use bevy::{color::palettes::css::RED, prelude::*};
 use crate::{
     collision::{Collider, Collision},
     enemy::Enemy,
+    movement::Velocity,
     player::Player,
 };
 
@@ -13,16 +14,13 @@ pub struct LaserPlugin;
 
 impl Plugin for LaserPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (fire_laser, move_laser))
+        app.add_systems(Update, fire_laser)
             .add_observer(on_laser_hit_enemy);
     }
 }
 
 #[derive(Component)]
 struct Laser;
-
-#[derive(Component)]
-struct Velocity(Vec2);
 
 fn fire_laser(
     keyboard: Res<ButtonInput<KeyCode>>,
@@ -47,12 +45,6 @@ fn fire_laser(
             Laser,
             Collider,
         ));
-    }
-}
-
-fn move_laser(mut laser_query: Query<(&mut Transform, &Velocity), With<Laser>>, time: Res<Time>) {
-    for (mut transform, velocity) in laser_query.iter_mut() {
-        transform.translation += velocity.0.extend(0.0) * time.delta_secs();
     }
 }
 
