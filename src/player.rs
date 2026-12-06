@@ -1,4 +1,4 @@
-use bevy::{color::palettes::css::YELLOW, prelude::*};
+use bevy::{color::palettes::css::YELLOW, prelude::*, window::PrimaryWindow};
 
 use crate::{
     GameState,
@@ -16,6 +16,7 @@ impl Plugin for PlayerPlugin {
                 Update,
                 (
                     player_input,
+                    keep_on_screen,
                     reset_game.run_if(in_state(GameState::GameOver)),
                 ),
             )
@@ -66,15 +67,20 @@ fn player_input(
     }
 
     player_velocity.0 = dir.normalize_or_zero() * PLAYER_SPEED;
-    // Keep player on screen
-    // player_velocity.translation.x = player_velocity.translation.x.clamp(
-    //     -window.resolution.width() / 2.0 + PLAYER_RADIUS,
-    //     window.resolution.width() / 2.0 - PLAYER_RADIUS,
-    // );
-    // player_velocity.translation.y = player_velocity.translation.y.clamp(
-    //     -window.resolution.height() / 2.0 + PLAYER_RADIUS,
-    //     window.resolution.height() / 2.0 - PLAYER_RADIUS,
-    // );
+}
+
+fn keep_on_screen(
+    mut player_transform: Single<&mut Transform, With<Player>>,
+    window: Single<&Window, With<PrimaryWindow>>,
+) {
+    player_transform.translation.x = player_transform.translation.x.clamp(
+        -window.resolution.width() / 2.0 + PLAYER_RADIUS,
+        window.resolution.width() / 2.0 - PLAYER_RADIUS,
+    );
+    player_transform.translation.y = player_transform.translation.y.clamp(
+        -window.resolution.height() / 2.0 + PLAYER_RADIUS,
+        window.resolution.height() / 2.0 - PLAYER_RADIUS,
+    );
 }
 
 fn reset_game(
