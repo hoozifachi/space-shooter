@@ -2,7 +2,7 @@ use bevy::{color::palettes::css::YELLOW, prelude::*, window::PrimaryWindow};
 
 use crate::{
     GameState,
-    collision::{Collider, GameOverText},
+    collision::{Collider, Collision, GameOverText},
     enemy::Enemy,
 };
 
@@ -17,7 +17,8 @@ impl Plugin for PlayerPlugin {
                     move_player,
                     reset_game.run_if(in_state(GameState::GameOver)),
                 ),
-            );
+            )
+            .add_observer(on_player_hit_enemy);
     }
 }
 
@@ -88,5 +89,21 @@ fn reset_game(
         }
 
         next_state.set(GameState::Playing);
+    }
+}
+
+fn on_player_hit_enemy(
+    on: On<Collision>,
+    enemies: Query<Entity, With<Enemy>>,
+    player: Query<Entity, With<Player>>,
+    mut commands: Commands,
+    mut next_state: ResMut<NextState<GameState>>,
+) {
+    if let (Ok(player_entity), Ok(enemy_entity)) = (player.get(on.entity), enemies.get(on.other)) {
+        commands.entity(player_entity).despawn();
+        commands.entity(enemy_entity).despawn();
+
+        commands.spawn((Text2d::new("GAME OVER"), GameOverText));
+        next_state.set(GameState::GameOver);
     }
 }

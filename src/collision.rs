@@ -1,6 +1,6 @@
 use bevy::{camera::primitives::Aabb, prelude::*};
 
-use crate::{GameState, enemy::Enemy, player::Player};
+use crate::GameState;
 
 pub struct CollisionPlugin;
 
@@ -19,27 +19,38 @@ pub struct Collider;
 #[derive(Component)]
 pub struct GameOverText;
 
+#[derive(EntityEvent)]
+pub struct Collision {
+    #[event_target]
+    pub entity: Entity,
+    pub other: Entity,
+}
+
 fn check_collisions(
-    player_query: Query<(Entity, &Aabb, &GlobalTransform), (With<Mesh2d>, With<Player>)>,
-    enemy_query: Query<(Entity, &Aabb, &GlobalTransform), (With<Mesh2d>, With<Enemy>)>,
     mut commands: Commands,
-    mut next_state: ResMut<NextState<GameState>>,
+    colliders: Query<(Entity, &Aabb, &GlobalTransform), (With<Mesh2d>, With<Collider>)>,
 ) {
-    let Ok((player_entity, player_aabb, player_transform)) = player_query.single() else {
-        return;
-    };
+    let mut combinations = colliders.iter_combinations();
 
-    let player_bounds = to_aabb2d(player_aabb, player_transform);
+    while let Some(
+        [
+            (entity_a, aabb_a, transform_a),
+            (entity_b, aabb_b, transform_b),
+        ],
+    ) = combinations.fetch_next()
+    {
+        let bounds_a = to_aabb2d(aabb_a, transform_a);
+        let bounds_b = to_aabb2d(aabb_b, transform_b);
 
-    for (enemy_entity, enemy_aabb, enemy_transform) in enemy_query.iter() {
-        let enemy_bounds = to_aabb2d(enemy_aabb, enemy_transform);
-
-        if player_bounds.intersects(&enemy_bounds) {
-            commands.entity(player_entity).despawn();
-            commands.entity(enemy_entity).despawn();
-
-            commands.spawn((Text2d::new("GAME OVER"), GameOverText));
-            next_state.set(GameState::GameOver);
+        if bounds_a.intersects(&bounds_b) {
+            commands.trigger(Collision {
+                entity: entity_a,
+                other: entity_b,
+            });
+            commands.trigger(Collision {
+                entity: entity_b,
+                other: entity_a,
+            });
         }
     }
 }
