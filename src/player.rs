@@ -1,11 +1,22 @@
 use bevy::{color::palettes::css::YELLOW, prelude::*, window::PrimaryWindow};
 
+use crate::{
+    GameState,
+    enemy::{Collider, Enemy, GameOverText},
+};
+
 pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_player)
-            .add_systems(Update, move_player);
+        app.add_systems(OnEnter(GameState::Playing), spawn_player)
+            .add_systems(
+                Update,
+                (
+                    move_player,
+                    reset_game.run_if(in_state(GameState::GameOver)),
+                ),
+            );
     }
 }
 
@@ -13,7 +24,7 @@ const PLAYER_SPEED: f32 = 200.0;
 const PLAYER_RADIUS: f32 = 32.0;
 
 #[derive(Component)]
-struct Player;
+pub struct Player;
 
 fn spawn_player(
     mut commands: Commands,
@@ -23,7 +34,7 @@ fn spawn_player(
     let player = meshes.add(Circle::new(PLAYER_RADIUS));
     let material = materials.add(ColorMaterial::from_color(YELLOW));
 
-    commands.spawn((Mesh2d(player), MeshMaterial2d(material), Player));
+    commands.spawn((Mesh2d(player), MeshMaterial2d(material), Player, Collider));
 }
 
 fn move_player(
@@ -54,4 +65,27 @@ fn move_player(
         -window.resolution.height() / 2.0 + PLAYER_RADIUS,
         window.resolution.height() / 2.0 - PLAYER_RADIUS,
     );
+}
+
+fn reset_game(
+    text_query: Query<Entity, With<GameOverText>>,
+    enemy_query: Query<Entity, With<Enemy>>,
+    mut commands: Commands,
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut next_state: ResMut<NextState<GameState>>,
+) {
+    let Ok(entity) = text_query.single() else {
+        return;
+    };
+
+    if keyboard.just_pressed(KeyCode::Space) {
+        commands.entity(entity).despawn();
+
+        // Clear enemies
+        for entity in &enemy_query {
+            commands.entity(entity).despawn();
+        }
+
+        next_state.set(GameState::Playing);
+    }
 }
