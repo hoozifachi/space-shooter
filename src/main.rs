@@ -1,9 +1,10 @@
+mod collision;
 mod enemy;
 mod player;
 
 use bevy::prelude::*;
 
-use crate::{enemy::EnemyPlugin, player::PlayerPlugin};
+use crate::{collision::CollisionPlugin, enemy::EnemyPlugin, player::PlayerPlugin};
 
 #[derive(States, Default, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum GameState {
@@ -17,6 +18,7 @@ fn main() {
         .add_plugins(DefaultPlugins)
         .add_plugins(PlayerPlugin)
         .add_plugins(EnemyPlugin)
+        .add_plugins(CollisionPlugin)
         .add_systems(Startup, setup)
         .init_state::<GameState>()
         .run();

@@ -2,7 +2,8 @@ use bevy::{color::palettes::css::YELLOW, prelude::*, window::PrimaryWindow};
 
 use crate::{
     GameState,
-    enemy::{Collider, Enemy, GameOverText},
+    collision::{Collider, GameOverText},
+    enemy::Enemy,
 };
 
 pub struct PlayerPlugin;
