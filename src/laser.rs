@@ -5,6 +5,7 @@ use crate::{
     enemy::Enemy,
     movement::Velocity,
     player::Player,
+    score::Scored,
 };
 
 const LASER_SIZE: f32 = 5.0;
@@ -57,6 +58,7 @@ fn on_laser_hit_enemy(
     if let (Ok(laser_entity), Ok(enemy_entity)) = (player.get(on.entity), enemies.get(on.other)) {
         commands.entity(laser_entity).despawn();
         commands.entity(enemy_entity).despawn();
+        commands.trigger(Scored { amount: 1 });
     }
 }
 

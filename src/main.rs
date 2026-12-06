@@ -3,12 +3,13 @@ mod enemy;
 mod laser;
 mod movement;
 mod player;
+mod score;
 
 use bevy::prelude::*;
 
 use crate::{
     collision::CollisionPlugin, enemy::EnemyPlugin, laser::LaserPlugin, movement::MovementPlugin,
-    player::PlayerPlugin,
+    player::PlayerPlugin, score::ScorePlugin,
 };
 
 #[derive(States, Default, Debug, Clone, PartialEq, Eq, Hash)]
@@ -26,6 +27,7 @@ fn main() {
         .add_plugins(CollisionPlugin)
         .add_plugins(LaserPlugin)
         .add_plugins(MovementPlugin)
+        .add_plugins(ScorePlugin)
         .add_systems(Startup, setup)
         .init_state::<GameState>()
         .run();
