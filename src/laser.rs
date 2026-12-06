@@ -1,4 +1,4 @@
-use bevy::{color::palettes::css::RED, prelude::*};
+use bevy::{color::palettes::css::RED, prelude::*, window::PrimaryWindow};
 
 use crate::{
     collision::{Collider, Collision},
@@ -14,7 +14,7 @@ pub struct LaserPlugin;
 
 impl Plugin for LaserPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, fire_laser)
+        app.add_systems(Update, (fire_laser, despawn_off_screen))
             .add_observer(on_laser_hit_enemy);
     }
 }
@@ -57,5 +57,17 @@ fn on_laser_hit_enemy(
     if let (Ok(laser_entity), Ok(enemy_entity)) = (player.get(on.entity), enemies.get(on.other)) {
         commands.entity(laser_entity).despawn();
         commands.entity(enemy_entity).despawn();
+    }
+}
+
+fn despawn_off_screen(
+    laser_query: Query<(Entity, &Transform), With<Laser>>,
+    mut commands: Commands,
+    window: Single<&Window, With<PrimaryWindow>>,
+) {
+    for (entity, transform) in laser_query.iter() {
+        if transform.translation.y - 64.0 > window.height() / 2.0 {
+            commands.entity(entity).despawn();
+        }
     }
 }

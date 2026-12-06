@@ -50,7 +50,7 @@ fn despawn_off_screen(
     window: Single<&Window, With<PrimaryWindow>>,
 ) {
     for (entity, transform) in enemy_query.iter() {
-        if transform.translation.y - 64.0 < -window.height() / 2.0 {
+        if transform.translation.y + 64.0 < -window.height() / 2.0 {
             commands.entity(entity).despawn();
         }
     }
