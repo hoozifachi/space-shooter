@@ -121,7 +121,6 @@ fn on_player_hit_enemy(
         commands.entity(player_entity).despawn();
         commands.entity(enemy_entity).despawn();
 
-        commands.spawn((Text2d::new("GAME OVER"), GameOverText));
         next_state.set(GameState::GameOver);
     }
 }

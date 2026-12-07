@@ -32,10 +32,10 @@ pub struct Scored {
 }
 
 #[derive(Component)]
-struct ScoreText;
+pub struct ScoreText;
 
 #[derive(Component)]
-struct HighScoreText;
+pub struct HighScoreText;
 
 fn on_score(
     triggered: On<Scored>,
@@ -54,12 +54,20 @@ fn on_score(
 fn spawn_score(mut commands: Commands, window: Single<&Window, With<PrimaryWindow>>) {
     commands.spawn((
         Text2d::new("SCORE: 0"),
-        Transform::from_translation(Vec3::new(-100.0, window.resolution.height() / 2.0, 0.0)),
+        Transform::from_translation(Vec3::new(
+            -100.0,
+            window.resolution.height() / 2.0 - 20.0,
+            0.0,
+        )),
         ScoreText,
     ));
     commands.spawn((
         Text2d::new("HIGH SCORE: 0"),
-        Transform::from_translation(Vec3::new(100.0, window.resolution.height() / 2.0, 0.0)),
+        Transform::from_translation(Vec3::new(
+            100.0,
+            window.resolution.height() / 2.0 - 20.0,
+            0.0,
+        )),
         HighScoreText,
     ));
 }

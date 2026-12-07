@@ -1,0 +1,52 @@
+use bevy::prelude::*;
+
+use crate::{
+    GameState,
+    score::{HighScoreText, ScoreText},
+};
+
+#[derive(Component)]
+pub struct GameOverText;
+
+pub fn spawn_game_over_menu(mut commands: Commands) {
+    let text_font = TextFont {
+        font_size: FontSize::Px(50.0),
+        ..default()
+    };
+
+    commands.spawn((
+        Text2d::new("GAME OVER"),
+        text_font.clone(),
+        Transform::from_translation(Vec3::new(0.0, 100.0, 0.0)),
+        GameOverText,
+    ));
+
+    commands.spawn((Text2d::new("space for Main Menu"), GameOverText));
+}
+
+pub fn start_main_menu(
+    mut commands: Commands,
+    keyboard: Res<ButtonInput<KeyCode>>,
+    text_query: Query<Entity, With<GameOverText>>,
+    mut next_state: ResMut<NextState<GameState>>,
+) {
+    if keyboard.just_pressed(KeyCode::Space) {
+        for entity in &text_query {
+            commands.entity(entity).despawn();
+        }
+        next_state.set(GameState::MainMenu);
+    }
+}
+
+pub fn remove_score_text(
+    mut commands: Commands,
+    score_query: Query<Entity, (With<ScoreText>, Without<HighScoreText>)>,
+    high_score_query: Query<Entity, (With<HighScoreText>, Without<ScoreText>)>,
+) {
+    if let Ok(score_entity) = score_query.single() {
+        commands.entity(score_entity).despawn();
+    }
+    if let Ok(high_score_entity) = high_score_query.single() {
+        commands.entity(high_score_entity).despawn();
+    }
+}
