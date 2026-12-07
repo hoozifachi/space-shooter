@@ -4,6 +4,8 @@ use bevy::{
     window::PrimaryWindow,
 };
 
+use crate::GameState;
+
 pub struct ScorePlugin;
 
 impl Plugin for ScorePlugin {
@@ -11,7 +13,7 @@ impl Plugin for ScorePlugin {
         app.init_resource::<Score>()
             .init_resource::<HighScore>()
             .register_type::<HighScore>()
-            .add_systems(Startup, spawn_score)
+            .add_systems(OnEnter(GameState::Playing), spawn_score)
             .add_systems(Update, update_score_text.run_if(resource_changed::<Score>))
             .add_observer(on_score);
     }

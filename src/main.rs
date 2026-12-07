@@ -1,5 +1,6 @@
 mod collision;
 mod enemy;
+mod game;
 mod laser;
 mod movement;
 mod player;
@@ -12,14 +13,16 @@ use bevy::{
 };
 
 use crate::{
-    collision::CollisionPlugin, enemy::EnemyPlugin, laser::LaserPlugin, movement::MovementPlugin,
-    player::PlayerPlugin, score::ScorePlugin,
+    collision::CollisionPlugin, enemy::EnemyPlugin, game::GamePlugin, laser::LaserPlugin,
+    movement::MovementPlugin, player::PlayerPlugin, score::ScorePlugin,
 };
 
 #[derive(States, Default, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum GameState {
     #[default]
+    MainMenu,
     Playing,
+    Pause,
     GameOver,
 }
 
@@ -32,6 +35,7 @@ fn main() {
         .add_plugins(LaserPlugin)
         .add_plugins(MovementPlugin)
         .add_plugins(ScorePlugin)
+        .add_plugins(GamePlugin)
         .add_plugins(SettingsPlugin::new("hoozifachi.space_shooter.settings"))
         .add_systems(Startup, setup)
         .add_systems(Update, on_window_close)
