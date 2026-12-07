@@ -54,7 +54,15 @@ fn on_score(
     }
 }
 
-fn spawn_score(mut commands: Commands, window: Single<&Window, With<PrimaryWindow>>) {
+fn spawn_score(
+    mut commands: Commands,
+    window: Single<&Window, With<PrimaryWindow>>,
+    text_query: Query<&ScoreText>,
+) {
+    if let Ok(_) = text_query.single() {
+        return;
+    }
+
     commands.spawn((
         Text2d::new("SCORE: 0"),
         Transform::from_translation(Vec3::new(
