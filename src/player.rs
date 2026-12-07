@@ -16,8 +16,7 @@ impl Plugin for PlayerPlugin {
             .add_systems(
                 Update,
                 (
-                    player_input,
-                    keep_on_screen,
+                    (player_input, keep_on_screen).run_if(in_state(GameState::Playing)),
                     reset_game.run_if(in_state(GameState::GameOver)),
                 ),
             )
@@ -35,7 +34,12 @@ fn spawn_player(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ColorMaterial>>,
+    player: Query<&Player>,
 ) {
+    if let Ok(_) = player.single() {
+        return;
+    }
+
     let player = meshes.add(Circle::new(PLAYER_RADIUS));
     let material = materials.add(ColorMaterial::from_color(YELLOW));
 
@@ -51,7 +55,14 @@ fn spawn_player(
 fn player_input(
     mut player_velocity: Single<&mut Velocity, With<Player>>,
     keyboard: Res<ButtonInput<KeyCode>>,
+    mut next_state: ResMut<NextState<GameState>>,
 ) {
+    if keyboard.just_pressed(KeyCode::Escape) {
+        info!("pause");
+        next_state.set(GameState::Pause);
+        return;
+    }
+
     let mut dir = Vec2::ZERO;
 
     if keyboard.pressed(KeyCode::ArrowRight) {
