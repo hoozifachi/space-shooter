@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::{GameState, game::main_menu::MainMenuText};
+use crate::GameState;
 
 #[derive(Component)]
 pub struct PauseMenuText;
