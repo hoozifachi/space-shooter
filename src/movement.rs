@@ -6,7 +6,7 @@ pub struct MovementPlugin;
 
 impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, move_entities.run_if(in_state(GameState::Playing)));
+        app.add_systems(Update, move_entities);
     }
 }
 

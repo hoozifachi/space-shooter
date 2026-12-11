@@ -2,7 +2,8 @@ use bevy::prelude::*;
 
 use crate::{
     GameState,
-    score::{HighScoreText, ScoreText},
+    enemy::Enemy,
+    score::{HighScoreText, Score, ScoreText},
 };
 
 #[derive(Component)]
@@ -28,12 +29,21 @@ pub fn start_main_menu(
     mut commands: Commands,
     keyboard: Res<ButtonInput<KeyCode>>,
     text_query: Query<Entity, With<GameOverText>>,
+    enemy_query: Query<Entity, With<Enemy>>,
+    mut score: ResMut<Score>,
     mut next_state: ResMut<NextState<GameState>>,
 ) {
     if keyboard.just_pressed(KeyCode::Space) {
-        for entity in &text_query {
-            commands.entity(entity).despawn();
+        for text_entity in &text_query {
+            commands.entity(text_entity).despawn();
         }
+
+        for enemy_entity in &enemy_query {
+            commands.entity(enemy_entity).despawn();
+        }
+
+        score.0 = 0;
+
         next_state.set(GameState::MainMenu);
     }
 }
