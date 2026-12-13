@@ -1,7 +1,5 @@
 use bevy::prelude::*;
 
-use crate::GameState;
-
 pub struct MovementPlugin;
 
 impl Plugin for MovementPlugin {
