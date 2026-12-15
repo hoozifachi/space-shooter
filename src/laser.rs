@@ -4,6 +4,7 @@ use crate::{
     collision::{Collider, Collision},
     enemy::Enemy,
     movement::Velocity,
+    particles::components::{EmissionShape, ParticleConfig, ParticleEmitter},
     player::Player,
     score::Scored,
 };
@@ -51,15 +52,48 @@ fn fire_laser(
 
 fn on_laser_hit_enemy(
     on: On<Collision>,
-    enemies: Query<Entity, With<Enemy>>,
+    enemies: Query<(Entity, &Transform), With<Enemy>>,
     player: Query<Entity, With<Laser>>,
     mut commands: Commands,
 ) {
-    if let (Ok(laser_entity), Ok(enemy_entity)) = (player.get(on.entity), enemies.get(on.other)) {
+    if let (Ok(laser_entity), Ok((enemy_entity, transform))) =
+        (player.get(on.entity), enemies.get(on.other))
+    {
+        spawn_explosion(&mut commands, transform.translation);
         commands.entity(laser_entity).despawn();
         commands.entity(enemy_entity).despawn();
         commands.trigger(Scored { amount: 1 });
     }
+}
+
+#[derive(Component)]
+struct Explosion;
+
+fn spawn_explosion(commands: &mut Commands<'_, '_>, position: Vec3) {
+    let particle_config = ParticleConfig {
+        lifetime: 1.0,
+        lifetime_variance: 0.2,
+        speed: 350.0,
+        speed_variance: 40.0,
+        direction: Vec3::ZERO,
+        direction_variance: 0.12,
+        scale: 1.5,
+        scale_variance: 0.5,
+        color: Color::srgb(3.0, 0.5, 0.1),
+        angular_velocity: 3.0,
+        angular_velocity_variance: 2.0,
+        acceleration: Vec3::ZERO,
+        emission_shape: EmissionShape::Circle { radius: 20.0 },
+    };
+
+    let emitter = ParticleEmitter::new(0.016, 20, particle_config).one_shot();
+
+    commands.spawn((
+        emitter,
+        Transform::from_translation(position),
+        GlobalTransform::from(Transform::from_translation(position)),
+        Explosion,
+    ));
 }
 
 fn despawn_off_screen(
