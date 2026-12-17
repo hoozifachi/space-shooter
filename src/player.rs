@@ -1,4 +1,4 @@
-use bevy::{color::palettes::css::YELLOW, prelude::*, window::PrimaryWindow};
+use bevy::{prelude::*, window::PrimaryWindow};
 
 use crate::{
     GameState,
@@ -16,7 +16,8 @@ impl Plugin for PlayerPlugin {
             .add_systems(
                 Update,
                 (
-                    (player_input, keep_on_screen).run_if(in_state(GameState::Playing)),
+                    (player_input, keep_on_screen, animate_player)
+                        .run_if(in_state(GameState::Playing)),
                     reset_game.run_if(in_state(GameState::GameOver)),
                 ),
             )
@@ -32,31 +33,78 @@ pub struct Player;
 
 fn spawn_player(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>,
+    asset_server: Res<AssetServer>,
+    mut texture_atlas_layouts: ResMut<Assets<TextureAtlasLayout>>,
     player: Query<&Player>,
 ) {
     if let Ok(_) = player.single() {
         return;
     }
 
-    let player = meshes.add(Circle::new(PLAYER_RADIUS));
-    let material = materials.add(ColorMaterial::from_color(YELLOW));
+    let texture = asset_server.load("ship.png");
+    let layout = TextureAtlasLayout::from_grid(UVec2::new(16, 24), 2, 5, None, None);
+    let texture_atlas_layout = texture_atlas_layouts.add(layout);
 
     commands.spawn((
-        Mesh2d(player),
-        MeshMaterial2d(material),
+        Sprite::from_atlas_image(
+            texture,
+            TextureAtlas {
+                layout: texture_atlas_layout,
+                index: 1,
+            },
+        ),
+        Transform::from_scale(Vec3::splat(2.0)),
         Player,
         Collider,
         Velocity::default(),
+        AnimationIndices { first: 0, last: 1 },
+        AnimationTimer(Timer::from_seconds(0.1, TimerMode::Repeating)),
     ));
+}
+
+#[derive(Component, Clone, Copy)]
+struct AnimationIndices {
+    first: usize,
+    last: usize,
+}
+
+#[derive(Component, Deref, DerefMut)]
+struct AnimationTimer(Timer);
+
+fn animate_player(
+    time: Res<Time>,
+    mut query: Query<(&AnimationIndices, &mut AnimationTimer, &mut Sprite)>,
+) {
+    for (indices, mut timer, mut sprite) in &mut query {
+        timer.tick(time.delta());
+
+        if timer.just_finished()
+            && let Some(atlas) = &mut sprite.texture_atlas
+        {
+            atlas.index = if atlas.index >= indices.last {
+                indices.first
+            } else {
+                atlas.index + 1
+            }
+        }
+    }
 }
 
 fn player_input(
     mut player_velocity: Single<&mut Velocity, With<Player>>,
     keyboard: Res<ButtonInput<KeyCode>>,
     mut next_state: ResMut<NextState<GameState>>,
+    mut animation_query: Query<
+        (&mut AnimationIndices, &mut AnimationTimer, &mut Sprite),
+        With<Player>,
+    >,
 ) {
+    let Ok((mut animation_indices, mut animation_timer, mut animation_sprite)) =
+        animation_query.single_mut()
+    else {
+        return;
+    };
+
     if keyboard.just_pressed(KeyCode::Escape) {
         info!("pause");
         next_state.set(GameState::Pause);
@@ -64,12 +112,27 @@ fn player_input(
     }
 
     let mut dir = Vec2::ZERO;
+    *animation_indices = AnimationIndices { first: 0, last: 1 };
+    animation_timer.reset();
+    if let Some(atlas) = &mut animation_sprite.texture_atlas {
+        atlas.index = animation_indices.first;
+    }
 
     if keyboard.pressed(KeyCode::ArrowRight) {
         dir.x += 1.0;
+        *animation_indices = AnimationIndices { first: 8, last: 9 };
+        animation_timer.reset();
+        if let Some(atlas) = &mut animation_sprite.texture_atlas {
+            atlas.index = animation_indices.first;
+        }
     }
     if keyboard.pressed(KeyCode::ArrowLeft) {
         dir.x -= 1.0;
+        *animation_indices = AnimationIndices { first: 4, last: 5 };
+        animation_timer.reset();
+        if let Some(atlas) = &mut animation_sprite.texture_atlas {
+            atlas.index = animation_indices.first;
+        }
     }
     if keyboard.pressed(KeyCode::ArrowUp) {
         dir.y += 1.0;
