@@ -2,6 +2,7 @@ use bevy::{prelude::*, window::PrimaryWindow};
 
 use crate::{
     GameState,
+    animation::{AnimationIndices, AnimationTimer},
     collision::{Collider, Collision, GameOverText},
     enemy::Enemy,
     movement::Velocity,
@@ -16,8 +17,7 @@ impl Plugin for PlayerPlugin {
             .add_systems(
                 Update,
                 (
-                    (player_input, keep_on_screen, animate_player)
-                        .run_if(in_state(GameState::Playing)),
+                    (player_input, keep_on_screen).run_if(in_state(GameState::Playing)),
                     reset_game.run_if(in_state(GameState::GameOver)),
                 ),
             )
@@ -60,34 +60,6 @@ fn spawn_player(
         AnimationIndices { first: 0, last: 1 },
         AnimationTimer(Timer::from_seconds(0.1, TimerMode::Repeating)),
     ));
-}
-
-#[derive(Component, Clone, Copy)]
-struct AnimationIndices {
-    first: usize,
-    last: usize,
-}
-
-#[derive(Component, Deref, DerefMut)]
-struct AnimationTimer(Timer);
-
-fn animate_player(
-    time: Res<Time>,
-    mut query: Query<(&AnimationIndices, &mut AnimationTimer, &mut Sprite)>,
-) {
-    for (indices, mut timer, mut sprite) in &mut query {
-        timer.tick(time.delta());
-
-        if timer.just_finished()
-            && let Some(atlas) = &mut sprite.texture_atlas
-        {
-            atlas.index = if atlas.index >= indices.last {
-                indices.first
-            } else {
-                atlas.index + 1
-            }
-        }
-    }
 }
 
 fn player_input(
