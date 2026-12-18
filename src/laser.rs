@@ -1,6 +1,7 @@
-use bevy::{color::palettes::css::RED, prelude::*, window::PrimaryWindow};
+use bevy::{prelude::*, window::PrimaryWindow};
 
 use crate::{
+    animation::{AnimationIndices, AnimationTimer},
     collision::{Collider, Collision},
     enemy::Enemy,
     movement::Velocity,
@@ -9,7 +10,7 @@ use crate::{
     score::Scored,
 };
 
-const LASER_SIZE: f32 = 5.0;
+const LASER_SCALE: f32 = 2.0;
 const LASER_SPEED: f32 = 400.0;
 
 pub struct LaserPlugin;
@@ -28,22 +29,31 @@ fn fire_laser(
     keyboard: Res<ButtonInput<KeyCode>>,
     mut commands: Commands,
     player_query: Query<&Transform, With<Player>>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>,
+    asset_server: Res<AssetServer>,
+    mut texture_atlas_layouts: ResMut<Assets<TextureAtlasLayout>>,
 ) {
     let Ok(player_transform) = player_query.single() else {
         return;
     };
 
     if keyboard.just_pressed(KeyCode::Space) {
-        let shape = meshes.add(Circle::new(LASER_SIZE));
-        let material = materials.add(ColorMaterial::from_color(RED));
+        let texture = asset_server.load("laser-bolts.png");
+        let layout = TextureAtlasLayout::from_grid(UVec2::new(16, 16), 2, 2, None, None);
+        let texture_atlas_layout = texture_atlas_layouts.add(layout);
 
         commands.spawn((
-            Transform::from_translation(player_transform.translation),
+            Transform::from_translation(player_transform.translation)
+                .with_scale(Vec3::splat(LASER_SCALE)),
             Velocity(Vec2::new(0.0, LASER_SPEED)),
-            Mesh2d(shape),
-            MeshMaterial2d(material),
+            Sprite::from_atlas_image(
+                texture,
+                TextureAtlas {
+                    layout: texture_atlas_layout,
+                    index: 1,
+                },
+            ),
+            AnimationIndices { first: 2, last: 3 },
+            AnimationTimer(Timer::from_seconds(0.1, TimerMode::Repeating)),
             Laser,
             Collider,
         ));
