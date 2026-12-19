@@ -18,7 +18,7 @@ pub fn spawn_pause_menu(mut commands: Commands) {
         PauseMenuText,
     ));
 
-    commands.spawn((Text2d::new("space to continue"), PauseMenuText));
+    commands.spawn((Text2d::new("escape to continue"), PauseMenuText));
 }
 
 pub fn continue_game(
@@ -27,7 +27,7 @@ pub fn continue_game(
     text_query: Query<Entity, With<PauseMenuText>>,
     mut next_state: ResMut<NextState<GameState>>,
 ) {
-    if keyboard.just_pressed(KeyCode::Space) {
+    if keyboard.just_pressed(KeyCode::Escape) {
         for entity in &text_query {
             commands.entity(entity).despawn();
         }
