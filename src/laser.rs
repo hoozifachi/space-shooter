@@ -2,6 +2,7 @@ use bevy::{prelude::*, window::PrimaryWindow};
 
 use crate::{
     animation::{AnimationIndices, AnimationTimer},
+    audio::{ExplosionSoundEffect, LaserSoundEffect},
     collision::{Collider, Collision},
     enemy::Enemy,
     movement::Velocity,
@@ -31,6 +32,7 @@ fn fire_laser(
     player_query: Query<&Transform, With<Player>>,
     asset_server: Res<AssetServer>,
     mut texture_atlas_layouts: ResMut<Assets<TextureAtlasLayout>>,
+    sound_effect: Res<LaserSoundEffect>,
 ) {
     let Ok(player_transform) = player_query.single() else {
         return;
@@ -57,6 +59,11 @@ fn fire_laser(
             Laser,
             Collider,
         ));
+
+        commands.spawn((
+            AudioPlayer::new(sound_effect.clone()),
+            PlaybackSettings::DESPAWN,
+        ));
     }
 }
 
@@ -65,11 +72,16 @@ fn on_laser_hit_enemy(
     enemies: Query<(Entity, &Transform), With<Enemy>>,
     player: Query<Entity, With<Laser>>,
     mut commands: Commands,
+    sound_effect: Res<ExplosionSoundEffect>,
 ) {
     if let (Ok(laser_entity), Ok((enemy_entity, transform))) =
         (player.get(on.entity), enemies.get(on.other))
     {
         spawn_explosion(&mut commands, transform.translation);
+        commands.spawn((
+            AudioPlayer::new(sound_effect.clone()),
+            PlaybackSettings::DESPAWN,
+        ));
         commands.entity(laser_entity).despawn();
         commands.entity(enemy_entity).despawn();
         commands.trigger(Scored { amount: 1 });

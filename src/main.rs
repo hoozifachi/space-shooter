@@ -1,4 +1,5 @@
 mod animation;
+mod audio;
 mod background;
 mod collision;
 mod enemy;
@@ -16,9 +17,9 @@ use bevy::{
 };
 
 use crate::{
-    animation::GameAnimationPlugin, background::BackgroundPlugin, collision::CollisionPlugin,
-    enemy::EnemyPlugin, game::GamePlugin, laser::LaserPlugin, movement::MovementPlugin,
-    particles::ParticlesPlugin, player::PlayerPlugin, score::ScorePlugin,
+    animation::GameAnimationPlugin, audio::AudioPlugin, background::BackgroundPlugin,
+    collision::CollisionPlugin, enemy::EnemyPlugin, game::GamePlugin, laser::LaserPlugin,
+    movement::MovementPlugin, particles::ParticlesPlugin, player::PlayerPlugin, score::ScorePlugin,
 };
 
 #[derive(States, Default, Debug, Clone, PartialEq, Eq, Hash)]
@@ -44,6 +45,7 @@ fn main() {
         .add_plugins(SettingsPlugin::new("hoozifachi.space_shooter.settings"))
         .add_plugins(ParticlesPlugin)
         .add_plugins(GameAnimationPlugin)
+        .add_plugins(AudioPlugin)
         .add_systems(Startup, setup)
         .add_systems(Update, on_window_close)
         .init_state::<GameState>()
