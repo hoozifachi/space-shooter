@@ -1,6 +1,11 @@
-use bevy::{color::palettes::css::GREEN, prelude::*, window::PrimaryWindow};
+use bevy::{prelude::*, window::PrimaryWindow};
 
-use crate::{GameState, collision::Collider, movement::Velocity};
+use crate::{
+    GameState,
+    animation::{AnimationIndices, AnimationTimer},
+    collision::Collider,
+    movement::Velocity,
+};
 
 pub struct EnemyPlugin;
 
@@ -18,8 +23,8 @@ pub struct Enemy;
 
 fn spawn_enemy(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>,
+    asset_server: Res<AssetServer>,
+    mut texture_atlas_layouts: ResMut<Assets<TextureAtlasLayout>>,
     window: Single<&Window, With<PrimaryWindow>>,
 ) {
     // spawn enemy 5% of the time
@@ -27,18 +32,28 @@ fn spawn_enemy(
         let top = window.resolution.height() / 2.0;
         let half_width = window.resolution.width() / 2.0;
 
-        let size = fastrand::u32(16..=64);
+        let size = fastrand::u32(1..=4);
         let speed = fastrand::u32(50..=150);
         let x = (fastrand::f32() * 2.0 - 1.0) * half_width; // between -half_width and half_width
-        let enemy = meshes.add(Rectangle::new(size as f32, size as f32));
-        let color = materials.add(ColorMaterial::from_color(GREEN));
+        let texture = asset_server.load("enemy-small.png");
+        let layout =
+            TextureAtlasLayout::from_grid(UVec2::new(16, 16), 2, 1, Some(UVec2::new(1, 0)), None);
+        let texture_atlas_layout = texture_atlas_layouts.add(layout);
 
         commands.spawn((
             Enemy,
-            Transform::from_translation(Vec3::new(x, top, 0.0)),
+            Transform::from_translation(Vec3::new(x, top, 0.0))
+                .with_scale(Vec3::splat(size as f32)),
             Velocity(Vec2::new(0.0, -(speed as f32))),
-            Mesh2d(enemy),
-            MeshMaterial2d(color),
+            Sprite::from_atlas_image(
+                texture,
+                TextureAtlas {
+                    layout: texture_atlas_layout,
+                    index: 0,
+                },
+            ),
+            AnimationIndices { first: 0, last: 1 },
+            AnimationTimer(Timer::from_seconds(0.1, TimerMode::Repeating)),
             Collider,
         ));
     }
