@@ -4,7 +4,7 @@ mod pause_menu;
 
 use bevy::prelude::*;
 
-use crate::GameState;
+use crate::{GameState, game::main_menu::button_system};
 
 pub struct GamePlugin;
 
@@ -23,7 +23,10 @@ impl Plugin for GamePlugin {
             )
             .add_systems(
                 Update,
-                game_over::start_main_menu.run_if(in_state(GameState::GameOver)),
+                (
+                    game_over::start_main_menu.run_if(in_state(GameState::GameOver)),
+                    button_system,
+                ),
             )
             .add_systems(OnExit(GameState::GameOver), game_over::remove_score_text)
             // Pause screen
