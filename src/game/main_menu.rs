@@ -3,12 +3,12 @@ use bevy::picking::hover::Hovered;
 use bevy::platform::collections::HashSet;
 use bevy::prelude::*;
 use bevy::ui::Pressed;
-use bevy::ui_widgets::Button;
+use bevy::ui_widgets::{Activate, Button, observe};
 
 use crate::GameState;
 
 #[derive(Component)]
-pub struct MainMenuText;
+pub struct MainMenu;
 
 pub fn spawn_main_menu(
     mut commands: Commands,
@@ -27,14 +27,17 @@ pub fn spawn_main_menu(
         max_corner_scale: 1.0,
     };
     commands
-        .spawn((Node {
-            width: percent(100),
-            height: percent(100),
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },))
+        .spawn((
+            Node {
+                width: percent(100),
+                height: percent(100),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+            MainMenu,
+        ))
         .with_children(|parent| {
             parent.spawn((
                 Text::new("Space Shooter"),
@@ -63,22 +66,38 @@ pub fn spawn_main_menu(
                     },
                 ))
                 .with_children(|parent| {
-                    parent.spawn(spawn_button(
-                        texture_handle.clone(),
-                        atlas_layout_handle.clone(),
-                        slicer.clone(),
-                        font.clone(),
-                        "Play",
+                    parent.spawn((
+                        spawn_button(
+                            texture_handle.clone(),
+                            atlas_layout_handle.clone(),
+                            slicer.clone(),
+                            font.clone(),
+                            "Play",
+                        ),
+                        observe(handle_play_button),
                     ));
-                    parent.spawn(spawn_button(
-                        texture_handle,
-                        atlas_layout_handle,
-                        slicer,
-                        font,
-                        "Quit",
+                    parent.spawn((
+                        spawn_button(texture_handle, atlas_layout_handle, slicer, font, "Quit"),
+                        observe(handle_quit_button),
                     ));
                 });
         });
+}
+
+fn handle_play_button(
+    _activate: On<Activate>,
+    mut next_state: ResMut<NextState<GameState>>,
+    main_menu_query: Query<Entity, With<MainMenu>>,
+    mut commands: Commands,
+) {
+    for entity in &main_menu_query {
+        commands.entity(entity).despawn();
+    }
+    next_state.set(GameState::Playing);
+}
+
+fn handle_quit_button(_active: On<Activate>, mut exit: MessageWriter<AppExit>) {
+    exit.write(AppExit::Success);
 }
 
 fn spawn_button(
@@ -122,21 +141,12 @@ fn spawn_button(
 }
 
 pub fn button_system(
-    mut buttons: Query<
-        (
-            Entity,
-            Option<Ref<Pressed>>,
-            Ref<Hovered>,
-            &mut ImageNode,
-            &Children,
-        ),
-        With<Button>,
-    >,
+    mut buttons: Query<(Entity, Option<Ref<Pressed>>, Ref<Hovered>, &mut ImageNode), With<Button>>,
     mut removed_pressed: RemovedComponents<Pressed>,
 ) {
     // Buttons that had `Pressed` removed this frame; change detection does not report removals.
     let just_unpressed: HashSet<Entity> = removed_pressed.read().collect();
-    for (entity, pressed, hovered, mut image, children) in &mut buttons {
+    for (entity, pressed, hovered, mut image) in &mut buttons {
         let changed = hovered.is_changed()
             || pressed.as_ref().is_some_and(Ref::is_changed)
             || just_unpressed.contains(&entity);
@@ -170,12 +180,12 @@ fn set_button_style(pressed: bool, hovered: bool, image: &mut ImageNode) {
 pub(crate) fn start_game(
     mut commands: Commands,
     keyboard: Res<ButtonInput<KeyCode>>,
-    text_query: Query<Entity, With<MainMenuText>>,
+    main_menu_query: Query<Entity, With<MainMenu>>,
     mut next_state: ResMut<NextState<GameState>>,
     mut exit: MessageWriter<AppExit>,
 ) {
     if keyboard.just_pressed(KeyCode::Space) {
-        for entity in &text_query {
+        for entity in &main_menu_query {
             commands.entity(entity).despawn();
             next_state.set(GameState::Playing);
         }
