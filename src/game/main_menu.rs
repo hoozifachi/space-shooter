@@ -1,4 +1,4 @@
-use bevy::color::palettes::css::{BLUE, GOLD, GRAY, LIGHT_GRAY, WHITE};
+use bevy::color::palettes::css::{LIGHT_GRAY, WHITE};
 use bevy::picking::hover::Hovered;
 use bevy::platform::collections::HashSet;
 use bevy::prelude::*;
@@ -6,6 +6,7 @@ use bevy::ui::Pressed;
 use bevy::ui_widgets::{Activate, Button, observe};
 
 use crate::GameState;
+use crate::game_assets::GameAssets;
 
 #[derive(Component)]
 pub struct MainMenu;
@@ -14,8 +15,9 @@ pub fn spawn_main_menu(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut texture_atlases: ResMut<Assets<TextureAtlasLayout>>,
+    game_assets: Res<GameAssets>,
 ) {
-    let font: FontSource = asset_server.load("atari_games.ttf").into();
+    let font = game_assets.font.clone();
     let texture_handle = asset_server.load("button_sheet.png");
     let atlas_layout = TextureAtlasLayout::from_grid(UVec2::new(36, 36), 2, 1, None, None);
     let atlas_layout_handle = texture_atlases.add(atlas_layout);
@@ -42,7 +44,7 @@ pub fn spawn_main_menu(
             parent.spawn((
                 Text::new("Space Shooter"),
                 TextFont {
-                    font: font.clone(),
+                    font: font.clone().into(),
                     font_size: FontSize::Px(80.0),
                     ..default()
                 },
@@ -71,13 +73,19 @@ pub fn spawn_main_menu(
                             texture_handle.clone(),
                             atlas_layout_handle.clone(),
                             slicer.clone(),
-                            font.clone(),
+                            font.clone().into(),
                             "Play",
                         ),
                         observe(handle_play_button),
                     ));
                     parent.spawn((
-                        spawn_button(texture_handle, atlas_layout_handle, slicer, font, "Quit"),
+                        spawn_button(
+                            texture_handle,
+                            atlas_layout_handle,
+                            slicer,
+                            font.into(),
+                            "Quit",
+                        ),
                         observe(handle_quit_button),
                     ));
                 });

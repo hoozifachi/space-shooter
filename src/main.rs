@@ -4,6 +4,7 @@ mod background;
 mod collision;
 mod enemy;
 mod game;
+mod game_assets;
 mod laser;
 mod movement;
 mod particles;
@@ -18,13 +19,15 @@ use bevy::{
 
 use crate::{
     animation::GameAnimationPlugin, audio::AudioPlugin, background::BackgroundPlugin,
-    collision::CollisionPlugin, enemy::EnemyPlugin, game::GamePlugin, laser::LaserPlugin,
-    movement::MovementPlugin, particles::ParticlesPlugin, player::PlayerPlugin, score::ScorePlugin,
+    collision::CollisionPlugin, enemy::EnemyPlugin, game::GamePlugin,
+    game_assets::GameAssetsPlugin, laser::LaserPlugin, movement::MovementPlugin,
+    particles::ParticlesPlugin, player::PlayerPlugin, score::ScorePlugin,
 };
 
 #[derive(States, Default, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum GameState {
     #[default]
+    Loading,
     MainMenu,
     Playing,
     Pause,
@@ -34,6 +37,7 @@ pub enum GameState {
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins.set(ImagePlugin::default_nearest()))
+        .add_plugins(GameAssetsPlugin)
         .add_plugins(PlayerPlugin)
         .add_plugins(EnemyPlugin)
         .add_plugins(CollisionPlugin)
