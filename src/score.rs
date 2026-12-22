@@ -4,7 +4,12 @@ use bevy::{
     window::PrimaryWindow,
 };
 
-use crate::GameState;
+use crate::{
+    GameState,
+    game_assets::{self, GameAssets},
+};
+
+const FONT_SIZE: f32 = 35.0;
 
 pub struct ScorePlugin;
 
@@ -58,6 +63,7 @@ fn spawn_score(
     mut commands: Commands,
     window: Single<&Window, With<PrimaryWindow>>,
     text_query: Query<&ScoreText>,
+    game_assets: Res<GameAssets>,
 ) {
     if let Ok(_) = text_query.single() {
         return;
@@ -65,6 +71,11 @@ fn spawn_score(
 
     commands.spawn((
         Text2d::new("SCORE: 0"),
+        TextFont {
+            font: game_assets.font.clone().into(),
+            font_size: FontSize::Px(FONT_SIZE),
+            ..default()
+        },
         Transform::from_translation(Vec3::new(
             -100.0,
             window.resolution.height() / 2.0 - 20.0,
@@ -74,6 +85,11 @@ fn spawn_score(
     ));
     commands.spawn((
         Text2d::new("HIGH SCORE: 0"),
+        TextFont {
+            font: game_assets.font.clone().into(),
+            font_size: FontSize::Px(FONT_SIZE),
+            ..default()
+        },
         Transform::from_translation(Vec3::new(
             100.0,
             window.resolution.height() / 2.0 - 20.0,
