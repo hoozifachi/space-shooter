@@ -1,24 +1,32 @@
 use bevy::prelude::*;
 
-use crate::GameState;
+use crate::{GameState, game_assets::GameAssets};
 
 #[derive(Component)]
 pub struct PauseMenuText;
 
-pub fn spawn_pause_menu(mut commands: Commands) {
-    let text_font = TextFont {
-        font_size: FontSize::Px(50.0),
-        ..default()
-    };
-
+pub fn spawn_pause_menu(mut commands: Commands, game_assets: Res<GameAssets>) {
     commands.spawn((
         Text2d::new("Paused"),
-        text_font.clone(),
-        Transform::from_translation(Vec3::new(0.0, 100.0, 0.0)),
+        TextFont {
+            font: game_assets.font.clone().into(),
+            font_size: FontSize::Px(64.0),
+            ..default()
+        },
+        Transform::from_translation(Vec3::new(0.0, 100.0, 50.0)),
         PauseMenuText,
     ));
 
-    commands.spawn((Text2d::new("escape to continue"), PauseMenuText));
+    commands.spawn((
+        Text2d::new("escape to continue"),
+        TextFont {
+            font: game_assets.font.clone().into(),
+            font_size: FontSize::Px(35.0),
+            ..default()
+        },
+        Transform::from_translation(Vec3::new(0.0, 0.0, 50.0)),
+        PauseMenuText,
+    ));
 }
 
 pub fn continue_game(

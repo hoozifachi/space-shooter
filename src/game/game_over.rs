@@ -3,26 +3,34 @@ use bevy::prelude::*;
 use crate::{
     GameState,
     enemy::Enemy,
+    game_assets::GameAssets,
     score::{HighScoreText, Score, ScoreText},
 };
 
 #[derive(Component)]
 pub struct GameOverText;
 
-pub fn spawn_game_over_menu(mut commands: Commands) {
-    let text_font = TextFont {
-        font_size: FontSize::Px(50.0),
-        ..default()
-    };
-
+pub fn spawn_game_over_menu(mut commands: Commands, game_assets: Res<GameAssets>) {
     commands.spawn((
         Text2d::new("GAME OVER"),
-        text_font.clone(),
+        TextFont {
+            font: game_assets.font.clone().into(),
+            font_size: FontSize::Px(64.0),
+            ..default()
+        },
         Transform::from_translation(Vec3::new(0.0, 100.0, 0.0)),
         GameOverText,
     ));
 
-    commands.spawn((Text2d::new("space for Main Menu"), GameOverText));
+    commands.spawn((
+        Text2d::new("space for Main Menu"),
+        TextFont {
+            font: game_assets.font.clone().into(),
+            font_size: FontSize::Px(40.0),
+            ..default()
+        },
+        GameOverText,
+    ));
 }
 
 pub fn start_main_menu(
