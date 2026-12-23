@@ -1,10 +1,12 @@
 use bevy::prelude::*;
 
+use crate::{GameState, game_assets::GameAssets};
+
 pub struct BackgroundPlugin;
 
 impl Plugin for BackgroundPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup)
+        app.add_systems(OnEnter(GameState::MainMenu), setup)
             .add_systems(Update, scroll_background);
     }
 }
@@ -15,11 +17,9 @@ struct ScrollingBackground {
     speed: f32,
 }
 
-fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
-    let texture = asset_server.load("starfield.png");
-
+fn setup(mut commands: Commands, game_assets: Res<GameAssets>) {
     commands.spawn((
-        Sprite::from_image(texture.clone()),
+        Sprite::from_image(game_assets.starfield_image.clone()),
         Transform::from_xyz(0.0, 0.0, -10.0),
         ScrollingBackground {
             height: 1024.0,
@@ -27,7 +27,7 @@ fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
         },
     ));
     commands.spawn((
-        Sprite::from_image(texture),
+        Sprite::from_image(game_assets.starfield_image.clone()),
         Transform::from_xyz(0.0, 1024.0, -10.0),
         ScrollingBackground {
             height: 1024.0,

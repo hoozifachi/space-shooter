@@ -5,6 +5,7 @@ use crate::{
     animation::{AnimationIndices, AnimationTimer},
     collision::{Collider, Collision, GameOverText},
     enemy::Enemy,
+    game_assets::GameAssets,
     movement::Velocity,
     score::Score,
 };
@@ -33,21 +34,20 @@ pub struct Player;
 
 fn spawn_player(
     mut commands: Commands,
-    asset_server: Res<AssetServer>,
     mut texture_atlas_layouts: ResMut<Assets<TextureAtlasLayout>>,
     player: Query<&Player>,
+    game_assets: Res<GameAssets>,
 ) {
     if let Ok(_) = player.single() {
         return;
     }
 
-    let texture = asset_server.load("ship.png");
     let layout = TextureAtlasLayout::from_grid(UVec2::new(16, 24), 2, 5, None, None);
     let texture_atlas_layout = texture_atlas_layouts.add(layout);
 
     commands.spawn((
         Sprite::from_atlas_image(
-            texture,
+            game_assets.player_image.clone(),
             TextureAtlas {
                 layout: texture_atlas_layout,
                 index: 1,

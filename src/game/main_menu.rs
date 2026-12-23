@@ -13,12 +13,10 @@ pub struct MainMenu;
 
 pub fn spawn_main_menu(
     mut commands: Commands,
-    asset_server: Res<AssetServer>,
     mut texture_atlases: ResMut<Assets<TextureAtlasLayout>>,
     game_assets: Res<GameAssets>,
 ) {
     let font = game_assets.font.clone();
-    let texture_handle = asset_server.load("button_sheet.png");
     let atlas_layout = TextureAtlasLayout::from_grid(UVec2::new(36, 36), 2, 1, None, None);
     let atlas_layout_handle = texture_atlases.add(atlas_layout);
 
@@ -56,21 +54,20 @@ pub fn spawn_main_menu(
 
             parent
                 .spawn((
-                    ImageNode::new(asset_server.load("window_background.png")),
+                    ImageNode::new(game_assets.menu_image.clone()),
                     Node {
                         width: px(376.0),
                         height: px(312.0),
                         flex_direction: FlexDirection::Column,
                         align_items: AlignItems::Center,
                         justify_content: JustifyContent::Center,
-                        // padding: UiRect::top(Val::Px(60.0)),
                         ..default()
                     },
                 ))
                 .with_children(|parent| {
                     parent.spawn((
                         spawn_button(
-                            texture_handle.clone(),
+                            game_assets.button_image.clone(),
                             atlas_layout_handle.clone(),
                             slicer.clone(),
                             font.clone().into(),
@@ -80,7 +77,7 @@ pub fn spawn_main_menu(
                     ));
                     parent.spawn((
                         spawn_button(
-                            texture_handle,
+                            game_assets.button_image.clone(),
                             atlas_layout_handle,
                             slicer,
                             font.into(),

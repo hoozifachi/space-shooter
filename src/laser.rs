@@ -6,6 +6,7 @@ use crate::{
     audio::{ExplosionSoundEffect, LaserSoundEffect},
     collision::{Collider, Collision},
     enemy::Enemy,
+    game_assets::GameAssets,
     movement::Velocity,
     particles::components::{EmissionShape, ParticleConfig, ParticleEmitter},
     player::Player,
@@ -34,16 +35,15 @@ fn fire_laser(
     keyboard: Res<ButtonInput<KeyCode>>,
     mut commands: Commands,
     player_query: Query<&Transform, With<Player>>,
-    asset_server: Res<AssetServer>,
     mut texture_atlas_layouts: ResMut<Assets<TextureAtlasLayout>>,
     sound_effect: Res<LaserSoundEffect>,
+    game_assets: Res<GameAssets>,
 ) {
     let Ok(player_transform) = player_query.single() else {
         return;
     };
 
     if keyboard.just_pressed(KeyCode::Space) {
-        let texture = asset_server.load("laser-bolts.png");
         let layout = TextureAtlasLayout::from_grid(UVec2::new(16, 16), 2, 2, None, None);
         let texture_atlas_layout = texture_atlas_layouts.add(layout);
 
@@ -52,7 +52,7 @@ fn fire_laser(
                 .with_scale(Vec3::splat(LASER_SCALE)),
             Velocity(Vec2::new(0.0, LASER_SPEED)),
             Sprite::from_atlas_image(
-                texture,
+                game_assets.laser_image.clone(),
                 TextureAtlas {
                     layout: texture_atlas_layout,
                     index: 1,
