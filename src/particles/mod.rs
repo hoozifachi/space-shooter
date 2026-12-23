@@ -20,7 +20,7 @@ impl Plugin for ParticlesPlugin {
                     .chain()
                     .run_if(in_state(GameState::Playing)),
             )
-            .add_systems(OnExit(GameState::Playing), cleanup_particles);
+            .add_systems(OnEnter(GameState::GameOver), cleanup_particles);
         info!("ParticlePlugin initialized");
     }
 }
