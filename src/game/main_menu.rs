@@ -37,6 +37,7 @@ pub fn spawn_main_menu(
                 ..default()
             },
             MainMenu,
+            DespawnOnExit(GameState::Playing),
         ))
         .with_children(|parent| {
             parent.spawn((
@@ -183,17 +184,12 @@ fn set_button_style(pressed: bool, hovered: bool, image: &mut ImageNode) {
 }
 
 pub(crate) fn start_game(
-    mut commands: Commands,
     keyboard: Res<ButtonInput<KeyCode>>,
-    main_menu_query: Query<Entity, With<MainMenu>>,
     mut next_state: ResMut<NextState<GameState>>,
     mut exit: MessageWriter<AppExit>,
 ) {
     if keyboard.just_pressed(KeyCode::Space) {
-        for entity in &main_menu_query {
-            commands.entity(entity).despawn();
-            next_state.set(GameState::Playing);
-        }
+        next_state.set(GameState::Playing);
     }
 
     if keyboard.just_pressed(KeyCode::Escape) {
