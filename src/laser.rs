@@ -63,6 +63,7 @@ fn fire_laser(
             AnimationTimer(Timer::from_seconds(0.1, TimerMode::Repeating)),
             Laser,
             Collider,
+            DespawnOnExit(GameState::GameOver),
         ));
 
         commands.spawn((

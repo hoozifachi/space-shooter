@@ -146,8 +146,10 @@ fn spawn_button(
     )
 }
 
+type ButtonPressed<'a> = Option<Ref<'a, Pressed>>;
+
 pub fn button_system(
-    mut buttons: Query<(Entity, Option<Ref<Pressed>>, Ref<Hovered>, &mut ImageNode), With<Button>>,
+    mut buttons: Query<(Entity, ButtonPressed, Ref<Hovered>, &mut ImageNode), With<Button>>,
     mut removed_pressed: RemovedComponents<Pressed>,
 ) {
     // Buttons that had `Pressed` removed this frame; change detection does not report removals.
