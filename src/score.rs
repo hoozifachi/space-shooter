@@ -62,7 +62,7 @@ fn spawn_score(
     text_query: Query<&ScoreText>,
     game_assets: Res<GameAssets>,
 ) {
-    if let Ok(_) = text_query.single() {
+    if text_query.single().is_ok() {
         return;
     }
 

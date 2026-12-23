@@ -34,7 +34,7 @@ fn spawn_player(
     player: Query<&Player>,
     game_assets: Res<GameAssets>,
 ) {
-    if let Ok(_) = player.single() {
+    if player.single().is_ok() {
         return;
     }
 

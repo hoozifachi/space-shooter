@@ -52,6 +52,7 @@ pub fn update_emitters(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn spawn_particle(
     commands: &mut Commands<'_, '_>,
     config: &ParticleConfig,
