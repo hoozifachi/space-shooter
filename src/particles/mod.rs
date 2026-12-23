@@ -19,7 +19,8 @@ impl Plugin for ParticlesPlugin {
                 (update_emitters, update_particles, cleanup_finished_emitters)
                     .chain()
                     .run_if(in_state(GameState::Playing)),
-            );
+            )
+            .add_systems(OnExit(GameState::Playing), cleanup_particles);
         info!("ParticlePlugin initialized");
     }
 }

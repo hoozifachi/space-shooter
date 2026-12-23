@@ -24,6 +24,7 @@ impl Plugin for LaserPlugin {
             Update,
             (fire_laser, despawn_off_screen).run_if(in_state(GameState::Playing)),
         )
+        .add_systems(OnExit(GameState::Playing), clear_explosions)
         .add_observer(on_laser_hit_enemy);
     }
 }
@@ -131,5 +132,11 @@ fn despawn_off_screen(
         if transform.translation.y - 64.0 > window.height() / 2.0 {
             commands.entity(entity).despawn();
         }
+    }
+}
+
+fn clear_explosions(mut commands: Commands, query: Query<Entity, With<Explosion>>) {
+    for entity in &query {
+        commands.entity(entity).despawn();
     }
 }
