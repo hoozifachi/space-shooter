@@ -4,10 +4,7 @@ use bevy::{
     window::PrimaryWindow,
 };
 
-use crate::{
-    GameState,
-    game_assets::{self, GameAssets},
-};
+use crate::{GameState, game_assets::GameAssets};
 
 const FONT_SIZE: f32 = 35.0;
 
