@@ -28,7 +28,6 @@ impl Plugin for GamePlugin {
                     button_system,
                 ),
             )
-            .add_systems(OnExit(GameState::GameOver), game_over::remove_score_text)
             // Pause screen
             .add_systems(OnEnter(GameState::Pause), pause_menu::spawn_pause_menu)
             .add_systems(
