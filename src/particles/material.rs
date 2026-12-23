@@ -36,9 +36,9 @@ impl Material2d for ParticleMaterial {
         _layout: &bevy::mesh::MeshVertexBufferLayoutRef,
         _key: bevy::sprite_render::Material2dKey<Self>,
     ) -> Result<(), bevy::material::specialize::SpecializedMeshPipelineError> {
-        if let Some(fragment) = &mut descriptor.fragment {
-            if let Some(target) = fragment.targets.first_mut() {
-                if let Some(target_state) = target.as_mut() {
+        if let Some(fragment) = &mut descriptor.fragment
+            && let Some(target) = fragment.targets.first_mut()
+                && let Some(target_state) = target.as_mut() {
                     target_state.blend = Some(BlendState {
                         color: BlendComponent {
                             src_factor: BlendFactor::SrcAlpha,
@@ -53,8 +53,6 @@ impl Material2d for ParticleMaterial {
                     });
                     target_state.write_mask = ColorWrites::ALL;
                 }
-            }
-        }
         Ok(())
     }
 }
