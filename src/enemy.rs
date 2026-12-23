@@ -55,6 +55,7 @@ fn spawn_enemy(
             AnimationIndices { first: 0, last: 1 },
             AnimationTimer(Timer::from_seconds(0.1, TimerMode::Repeating)),
             Collider,
+            DespawnOnExit(GameState::GameOver),
         ));
     }
 }

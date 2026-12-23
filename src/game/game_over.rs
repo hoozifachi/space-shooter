@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::{GameState, enemy::Enemy, game_assets::GameAssets, score::Score};
+use crate::{GameState, game_assets::GameAssets, score::Score};
 
 #[derive(Component)]
 pub struct GameOverText;
@@ -31,17 +31,11 @@ pub fn spawn_game_over_menu(mut commands: Commands, game_assets: Res<GameAssets>
 }
 
 pub fn start_main_menu(
-    mut commands: Commands,
     keyboard: Res<ButtonInput<KeyCode>>,
-    enemy_query: Query<Entity, With<Enemy>>,
     mut score: ResMut<Score>,
     mut next_state: ResMut<NextState<GameState>>,
 ) {
     if keyboard.just_pressed(KeyCode::Space) {
-        for enemy_entity in &enemy_query {
-            commands.entity(enemy_entity).despawn();
-        }
-
         score.0 = 0;
 
         next_state.set(GameState::MainMenu);

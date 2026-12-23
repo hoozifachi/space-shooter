@@ -37,7 +37,7 @@ pub fn spawn_main_menu(
                 ..default()
             },
             MainMenu,
-            DespawnOnExit(GameState::Playing),
+            DespawnOnExit(GameState::MainMenu),
         ))
         .with_children(|parent| {
             parent.spawn((
