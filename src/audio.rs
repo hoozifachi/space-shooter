@@ -1,12 +1,12 @@
 use bevy::prelude::*;
 
+use crate::{GameState, game_assets::GameAssets};
+
 pub struct AudioPlugin;
 
 impl Plugin for AudioPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<ExplosionSoundEffect>()
-            .init_resource::<LaserSoundEffect>()
-            .add_systems(Startup, setup);
+        app.add_systems(OnEnter(GameState::Playing), setup);
     }
 }
 
@@ -15,11 +15,10 @@ pub struct ExplosionSoundEffect {
     handle: Handle<AudioSource>,
 }
 
-impl FromWorld for ExplosionSoundEffect {
-    fn from_world(world: &mut World) -> Self {
-        let asset_server = world.resource::<AssetServer>();
+impl ExplosionSoundEffect {
+    fn new(audio_source: Handle<AudioSource>) -> Self {
         ExplosionSoundEffect {
-            handle: asset_server.load("explosion.wav"),
+            handle: audio_source,
         }
     }
 }
@@ -29,15 +28,18 @@ pub struct LaserSoundEffect {
     handle: Handle<AudioSource>,
 }
 
-impl FromWorld for LaserSoundEffect {
-    fn from_world(world: &mut World) -> Self {
-        let asset_server = world.resource::<AssetServer>();
+impl LaserSoundEffect {
+    fn new(audio_source: Handle<AudioSource>) -> Self {
         LaserSoundEffect {
-            handle: asset_server.load("laser.wav"),
+            handle: audio_source,
         }
     }
 }
 
-fn setup(asset_server: Res<AssetServer>, mut commands: Commands) {
-    commands.spawn(AudioPlayer::new(asset_server.load("8bit-spaceshooter.ogg")));
+fn setup(mut commands: Commands, game_assets: Res<GameAssets>) {
+    commands.insert_resource(ExplosionSoundEffect::new(
+        game_assets.explosion_audio.clone(),
+    ));
+    commands.insert_resource(LaserSoundEffect::new(game_assets.laser_audio.clone()));
+    commands.spawn(AudioPlayer::new(game_assets.music_audio.clone()));
 }

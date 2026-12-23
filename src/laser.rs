@@ -1,6 +1,7 @@
 use bevy::{prelude::*, window::PrimaryWindow};
 
 use crate::{
+    GameState,
     animation::{AnimationIndices, AnimationTimer},
     audio::{ExplosionSoundEffect, LaserSoundEffect},
     collision::{Collider, Collision},
@@ -18,8 +19,11 @@ pub struct LaserPlugin;
 
 impl Plugin for LaserPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (fire_laser, despawn_off_screen))
-            .add_observer(on_laser_hit_enemy);
+        app.add_systems(
+            Update,
+            (fire_laser, despawn_off_screen).run_if(in_state(GameState::Playing)),
+        )
+        .add_observer(on_laser_hit_enemy);
     }
 }
 
