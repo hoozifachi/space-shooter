@@ -36,10 +36,22 @@ impl LaserSoundEffect {
     }
 }
 
-fn setup(mut commands: Commands, game_assets: Res<GameAssets>) {
-    commands.insert_resource(ExplosionSoundEffect::new(
-        game_assets.explosion_audio.clone(),
-    ));
-    commands.insert_resource(LaserSoundEffect::new(game_assets.laser_audio.clone()));
-    commands.spawn(AudioPlayer::new(game_assets.music_audio.clone()));
+fn setup(
+    mut commands: Commands,
+    game_assets: Res<GameAssets>,
+    explosion_sound: Option<Res<ExplosionSoundEffect>>,
+    laser_sound: Option<Res<LaserSoundEffect>>,
+    audio_player_query: Query<&AudioPlayer>,
+) {
+    if explosion_sound.is_none() {
+        commands.insert_resource(ExplosionSoundEffect::new(
+            game_assets.explosion_audio.clone(),
+        ));
+    }
+    if laser_sound.is_none() {
+        commands.insert_resource(LaserSoundEffect::new(game_assets.laser_audio.clone()));
+    }
+    if audio_player_query.is_empty() {
+        commands.spawn(AudioPlayer::new(game_assets.music_audio.clone()));
+    }
 }

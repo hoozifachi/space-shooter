@@ -1,4 +1,4 @@
-use bevy::{ecs::entity, prelude::*};
+use bevy::prelude::*;
 use rand::Rng;
 
 use crate::particles::{
@@ -196,7 +196,7 @@ pub fn update_particles(
 
 pub fn cleanup_finished_emitters(
     mut commands: Commands,
-    emitters: Query<(Entity, &mut ParticleEmitter)>,
+    emitters: Query<(Entity, &ParticleEmitter)>,
 ) {
     for (entity, emitter) in emitters.iter() {
         if emitter.one_shot && !emitter.active {

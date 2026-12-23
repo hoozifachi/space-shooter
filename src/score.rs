@@ -103,6 +103,6 @@ fn update_score_text(
     high_score: Res<HighScore>,
 ) {
     info!("update score");
-    score_text.0 = format!("Score: {}", score.0);
-    high_score_text.0 = format!("High Score: {}", high_score.0);
+    score_text.0 = format!("SCORE: {}", score.0);
+    high_score_text.0 = format!("HIGH SCORE: {}", high_score.0);
 }

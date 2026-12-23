@@ -16,9 +16,6 @@ impl Plugin for CollisionPlugin {
 #[derive(Component)]
 pub struct Collider;
 
-#[derive(Component)]
-pub struct GameOverText;
-
 #[derive(EntityEvent)]
 pub struct Collision {
     #[event_target]
@@ -28,7 +25,7 @@ pub struct Collision {
 
 fn check_collisions(
     mut commands: Commands,
-    colliders: Query<(Entity, &Aabb, &GlobalTransform), (With<Mesh2d>, With<Collider>)>,
+    colliders: Query<(Entity, &Aabb, &GlobalTransform), With<Collider>>,
 ) {
     let mut combinations = colliders.iter_combinations();
 

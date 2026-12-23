@@ -1,4 +1,4 @@
-mod game_over;
+pub mod game_over;
 pub mod main_menu;
 mod pause_menu;
 

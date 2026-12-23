@@ -75,12 +75,12 @@ fn fire_laser(
 fn on_laser_hit_enemy(
     on: On<Collision>,
     enemies: Query<(Entity, &Transform), With<Enemy>>,
-    player: Query<Entity, With<Laser>>,
+    lasers: Query<Entity, With<Laser>>,
     mut commands: Commands,
     sound_effect: Res<ExplosionSoundEffect>,
 ) {
     if let (Ok(laser_entity), Ok((enemy_entity, transform))) =
-        (player.get(on.entity), enemies.get(on.other))
+        (lasers.get(on.entity), enemies.get(on.other))
     {
         spawn_explosion(&mut commands, transform.translation);
         commands.spawn((

@@ -17,23 +17,29 @@ struct ScrollingBackground {
     speed: f32,
 }
 
-fn setup(mut commands: Commands, game_assets: Res<GameAssets>) {
-    commands.spawn((
-        Sprite::from_image(game_assets.starfield_image.clone()),
-        Transform::from_xyz(0.0, 0.0, -10.0),
-        ScrollingBackground {
-            height: 1024.0,
-            speed: 100.0,
-        },
-    ));
-    commands.spawn((
-        Sprite::from_image(game_assets.starfield_image.clone()),
-        Transform::from_xyz(0.0, 1024.0, -10.0),
-        ScrollingBackground {
-            height: 1024.0,
-            speed: 100.0,
-        },
-    ));
+fn setup(
+    mut commands: Commands,
+    game_assets: Res<GameAssets>,
+    query: Query<(), With<ScrollingBackground>>,
+) {
+    if query.is_empty() {
+        commands.spawn((
+            Sprite::from_image(game_assets.starfield_image.clone()),
+            Transform::from_xyz(0.0, 0.0, -10.0),
+            ScrollingBackground {
+                height: 1024.0,
+                speed: 100.0,
+            },
+        ));
+        commands.spawn((
+            Sprite::from_image(game_assets.starfield_image.clone()),
+            Transform::from_xyz(0.0, 1024.0, -10.0),
+            ScrollingBackground {
+                height: 1024.0,
+                speed: 100.0,
+            },
+        ));
+    }
 }
 
 fn scroll_background(time: Res<Time>, mut query: Query<(&mut Transform, &ScrollingBackground)>) {

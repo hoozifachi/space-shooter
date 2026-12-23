@@ -3,11 +3,10 @@ use bevy::{prelude::*, window::PrimaryWindow};
 use crate::{
     GameState,
     animation::{AnimationIndices, AnimationTimer},
-    collision::{Collider, Collision, GameOverText},
+    collision::{Collider, Collision},
     enemy::Enemy,
     game_assets::GameAssets,
     movement::Velocity,
-    score::Score,
 };
 
 pub struct PlayerPlugin;
@@ -17,10 +16,7 @@ impl Plugin for PlayerPlugin {
         app.add_systems(OnEnter(GameState::Playing), spawn_player)
             .add_systems(
                 Update,
-                (
-                    (player_input, keep_on_screen).run_if(in_state(GameState::Playing)),
-                    reset_game.run_if(in_state(GameState::GameOver)),
-                ),
+                ((player_input, keep_on_screen).run_if(in_state(GameState::Playing)),),
             )
             .add_observer(on_player_hit_enemy);
     }
@@ -128,32 +124,6 @@ fn keep_on_screen(
         -window.resolution.height() / 2.0 + PLAYER_RADIUS,
         window.resolution.height() / 2.0 - PLAYER_RADIUS,
     );
-}
-
-fn reset_game(
-    text_query: Query<Entity, With<GameOverText>>,
-    enemy_query: Query<Entity, With<Enemy>>,
-    mut score: ResMut<Score>,
-    mut commands: Commands,
-    keyboard: Res<ButtonInput<KeyCode>>,
-    mut next_state: ResMut<NextState<GameState>>,
-) {
-    let Ok(entity) = text_query.single() else {
-        return;
-    };
-
-    if keyboard.just_pressed(KeyCode::Space) {
-        commands.entity(entity).despawn();
-
-        // Clear enemies
-        for entity in &enemy_query {
-            commands.entity(entity).despawn();
-        }
-
-        score.0 = 0;
-
-        next_state.set(GameState::Playing);
-    }
 }
 
 fn on_player_hit_enemy(
